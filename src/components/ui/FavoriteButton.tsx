@@ -1,14 +1,17 @@
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity } from 'react-native';
+import { StyleSheet, TouchableOpacity } from 'react-native';
 import { useFavoritesStore } from '../../store/favoritesStore';
 import { COLORS } from '../../utils/constants';
+import { HeartIcon } from '../../assets/svg';
 
 interface FavoriteButtonProps {
-  vendorId: string;
+  vendorId: number;
   size?: number;
 }
 
-export function FavoriteButton({ vendorId, size = 24 }: FavoriteButtonProps) {
+const BUTTON_SIZE = 32;
+
+export function FavoriteButton({ vendorId, size = 18 }: FavoriteButtonProps) {
   const isFavorite = useFavoritesStore((s) => s.isFavorite(vendorId));
   const toggleFavorite = useFavoritesStore((s) => s.toggleFavorite);
 
@@ -18,19 +21,18 @@ export function FavoriteButton({ vendorId, size = 24 }: FavoriteButtonProps) {
       style={styles.button}
       hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
     >
-      <Text style={[styles.icon, { fontSize: size, color: isFavorite ? COLORS.primary : COLORS.textSecondary }]}>
-        {isFavorite ? '♥' : '♡'}
-      </Text>
+      <HeartIcon size={size} color={isFavorite ? COLORS.primary : COLORS.white} />
     </TouchableOpacity>
   );
 }
 
 const styles = StyleSheet.create({
   button: {
+    width: BUTTON_SIZE,
+    height: BUTTON_SIZE,
+    borderRadius: BUTTON_SIZE / 2,
+    backgroundColor: 'rgba(0,0,0,0.3)',
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  icon: {
-    lineHeight: undefined,
   },
 });

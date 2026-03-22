@@ -1,36 +1,55 @@
 import React from 'react';
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Image, StyleSheet, TouchableOpacity, View } from 'react-native';
 import type { Vendor } from '../../types';
-import { BORDER_RADIUS, COLORS, FONT_SIZES, SPACING } from '../../utils/constants';
+import { BORDER_RADIUS, COLORS, FONTS, FONT_SIZES, SPACING } from '../../utils/constants';
 import { FavoriteButton } from '../ui/FavoriteButton';
-import { Rating } from '../ui/Rating';
+import { SPText } from '../ui/SPText';
+import { StarIcon } from '../../assets/svg';
 
 interface RestaurantCardProps {
   vendor: Vendor;
   onPress?: (vendor: Vendor) => void;
 }
 
+const AVATAR_SIZE = 48;
+
 export function RestaurantCard({ vendor, onPress }: RestaurantCardProps) {
   return (
-    <TouchableOpacity style={styles.card} activeOpacity={0.85} onPress={() => onPress?.(vendor)}>
+    <TouchableOpacity
+      style={styles.card}
+      activeOpacity={0.85}
+      onPress={() => onPress?.(vendor)}
+    >
       <View style={styles.imageWrapper}>
-        <Image source={{ uri: vendor.imageUrl }} style={styles.image} resizeMode="cover" />
-        {!vendor.isOpen && (
-          <View style={styles.closedBadge}>
-            <Text style={styles.closedText}>Closed</Text>
-          </View>
-        )}
+        <Image
+          source={{ uri: vendor.image.url }}
+          style={styles.image}
+          resizeMode="cover"
+        />
         <View style={styles.favoriteBtn}>
           <FavoriteButton vendorId={vendor.id} />
         </View>
-      </View>
-      <View style={styles.info}>
-        <Text style={styles.name} numberOfLines={1}>{vendor.name}</Text>
-        <Text style={styles.cuisine} numberOfLines={1}>{vendor.cuisineType}</Text>
-        <View style={styles.meta}>
-          <Rating value={vendor.rating} reviewCount={vendor.reviewCount} />
-          <Text style={styles.delivery}>{vendor.deliveryTime} min</Text>
+        <View style={styles.avatar}>
+          <Image
+            source={{ uri: vendor.logo.url }}
+            style={styles.avatarImage}
+            resizeMode="cover"
+          />
         </View>
+      </View>
+
+      <View style={styles.info}>
+        <SPText category="h3" numberOfLines={1}>
+          {vendor.general_info.name}
+        </SPText>
+        {vendor.rating && (
+          <View style={styles.meta}>
+            <StarIcon size={14} color={COLORS.rating} />
+            <SPText category="bodyMedium" style={styles.rating}>
+              {vendor.rating}
+            </SPText>
+          </View>
+        )}
       </View>
     </TouchableOpacity>
   );
@@ -39,32 +58,50 @@ export function RestaurantCard({ vendor, onPress }: RestaurantCardProps) {
 const styles = StyleSheet.create({
   card: {
     backgroundColor: COLORS.white,
-    borderRadius: BORDER_RADIUS.lg,
+    borderRadius: BORDER_RADIUS.xl,
     overflow: 'hidden',
-    elevation: 2,
-    shadowColor: COLORS.black,
-    shadowOpacity: 0.08,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 2 },
   },
-  imageWrapper: { height: 140 },
-  image: { width: '100%', height: '100%' },
-  closedBadge: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0,0,0,0.45)',
-    alignItems: 'center',
-    justifyContent: 'center',
+  imageWrapper: {
+    height: 193,
   },
-  closedText: { color: COLORS.white, fontWeight: '700', fontSize: FONT_SIZES.lg },
-  favoriteBtn: { position: 'absolute', top: SPACING.sm, right: SPACING.sm },
-  info: { padding: SPACING.sm },
-  name: { fontSize: FONT_SIZES.lg, fontWeight: '700', color: COLORS.text },
-  cuisine: { fontSize: FONT_SIZES.sm, color: COLORS.textSecondary, marginTop: 2 },
+  image: {
+    width: '100%',
+    height: '100%',
+    borderRadius: BORDER_RADIUS.xxl,
+  },
+  favoriteBtn: {
+    position: 'absolute',
+    top: SPACING.sm,
+    right: SPACING.sm,
+  },
+  avatar: {
+    position: 'absolute',
+    bottom: SPACING.sm,
+    left: SPACING.sm,
+    width: AVATAR_SIZE,
+    height: AVATAR_SIZE,
+    borderRadius: BORDER_RADIUS.xl,
+    backgroundColor: COLORS.white,
+    overflow: 'hidden',
+    borderWidth: 2,
+    borderColor: COLORS.white,
+  },
+  avatarImage: {
+    width: '100%',
+    height: '100%',
+  },
+  info: {
+    paddingTop: SPACING.sm,
+    paddingHorizontal: SPACING.xs,
+    paddingBottom: SPACING.md,
+  },
   meta: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
     marginTop: SPACING.xs,
+    gap: 4,
   },
-  delivery: { fontSize: FONT_SIZES.sm, color: COLORS.textSecondary },
+  rating: {
+    color: COLORS.text,
+  },
 });

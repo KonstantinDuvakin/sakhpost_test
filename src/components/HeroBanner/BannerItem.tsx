@@ -1,13 +1,10 @@
 import React from 'react';
-import {
-  Image,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { Image, StyleSheet, TouchableOpacity, View } from 'react-native';
+import LinearGradient from 'react-native-linear-gradient';
 import type { Banner } from '../../types';
-import { BANNER_HEIGHT, BORDER_RADIUS, COLORS } from '../../utils/constants';
+import { SPText } from '../ui/SPText';
+import { ChevronIcon } from '../../assets/svg';
+import { COLORS } from '../../utils/constants.ts';
 
 interface BannerItemProps {
   banner: Banner;
@@ -23,16 +20,20 @@ export function BannerItem({ banner, width, onPress }: BannerItemProps) {
       onPress={() => onPress?.(banner)}
     >
       <Image
-        source={{ uri: banner.imageUrl }}
+        source={{ uri: banner.media.url }}
         style={styles.image}
-        loadingIndicatorSource={{
-          uri: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQNR6HT_SZAzczIEeZIv5lPWlcBGl6Qw4QY9g&s',
-        }}
-        resizeMode="stretch"
+        resizeMode="cover"
+      />
+      <LinearGradient
+        colors={['transparent', COLORS.black]}
+        style={styles.gradient}
       />
       {banner.title && (
         <View style={styles.overlay}>
-          <Text style={styles.title}>{banner.title}</Text>
+          <SPText category="h2" style={styles.title}>
+            {banner.title}
+          </SPText>
+          <ChevronIcon color="#FFFFFF" />
         </View>
       )}
     </TouchableOpacity>
@@ -41,22 +42,30 @@ export function BannerItem({ banner, width, onPress }: BannerItemProps) {
 
 const styles = StyleSheet.create({
   container: {
-    height: BANNER_HEIGHT,
-    borderRadius: BORDER_RADIUS.lg,
     overflow: 'hidden',
   },
   image: {
     width: '100%',
     height: '100%',
+    borderTopRightRadius: 30,
+    borderTopLeftRadius: 30,
+  },
+  gradient: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    height: 120,
   },
   overlay: {
-    ...StyleSheet.absoluteFillObject,
-    justifyContent: 'flex-end',
-    padding: 12,
+    position: 'absolute',
+    bottom: '15%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 12,
+    gap: 4,
   },
   title: {
-    color: COLORS.white,
-    fontSize: 18,
-    fontWeight: '700',
+    color: '#FFFFFF',
   },
 });

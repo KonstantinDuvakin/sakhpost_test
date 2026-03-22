@@ -1,4 +1,4 @@
-const BASE_URL = 'https://api.example.com'; // Replace with your real API URL
+const BASE_URL = 'https://delivery-app-api.sakhdev.ru';
 
 interface RequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';

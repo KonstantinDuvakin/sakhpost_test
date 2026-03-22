@@ -1,38 +1,75 @@
 import React, { forwardRef } from 'react';
 import { StyleSheet } from 'react-native';
-import BottomSheet, { BottomSheetProps, BottomSheetView } from '@gorhom/bottom-sheet';
-import { BORDER_RADIUS, COLORS } from '../../utils/constants';
+import BottomSheet, { BottomSheetView } from '@gorhom/bottom-sheet';
+import type { BottomSheetProps } from '@gorhom/bottom-sheet';
+import {
+  useAnimatedStyle,
+  interpolate,
+  Extrapolation,
+  createAnimatedComponent,
+  SharedValue,
+} from 'react-native-reanimated';
+import { BottomSheetMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
+import { COLORS, SCREEN_HEIGHT } from '../../utils/constants.ts';
 
-type BottomSheetContainerProps = Omit<BottomSheetProps, 'children'> & {
-  children: React.ReactNode;
-};
+const AnimatedBSView = createAnimatedComponent(BottomSheetView);
 
-export const BottomSheetContainer = forwardRef<BottomSheet, BottomSheetContainerProps>(
-  ({ children, ...props }, ref) => {
-    return (
-      <BottomSheet
-        ref={ref}
-        backgroundStyle={styles.background}
-        handleIndicatorStyle={styles.handle}
-        {...props}
-      >
-        <BottomSheetView style={styles.content}>{children}</BottomSheetView>
-      </BottomSheet>
+interface BSContainerProps extends BottomSheetProps {
+  animatedPosition: SharedValue<number>
+}
+export const BottomSheetContainer = forwardRef<
+  BottomSheetMethods,
+  BSContainerProps
+>(({ children, snapPoints, index = 0, animatedPosition, ...props }, ref) => {
+  const animatedPaddingTopStyle = useAnimatedStyle(() => {
+    const paddingTop = interpolate(
+      animatedPosition.value,
+      [0, SCREEN_HEIGHT * 0.15],
+      [SCREEN_HEIGHT * 0.1, 20],
+      Extrapolation.CLAMP,
     );
-  },
-);
+
+    return {
+      paddingTop,
+    };
+  });
+
+  return (
+    <BottomSheet
+      ref={ref}
+      snapPoints={snapPoints}
+      index={index}
+      animatedPosition={animatedPosition}
+      enableDynamicSizing={false}
+      enablePanDownToClose={false}
+      enableOverDrag={false}
+      backgroundStyle={styles.transparentBg}
+      handleStyle={styles.handleStyle}
+      style={styles.sheet}
+      {...props}>
+      <AnimatedBSView style={[styles.sheetContent, animatedPaddingTopStyle]}>
+        {children}
+      </AnimatedBSView>
+    </BottomSheet>
+  );
+});
 
 const styles = StyleSheet.create({
-  background: {
+  sheet: {
     backgroundColor: COLORS.white,
-    borderTopLeftRadius: BORDER_RADIUS.xl,
-    borderTopRightRadius: BORDER_RADIUS.xl,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
   },
-  handle: {
-    backgroundColor: COLORS.border,
-    width: 40,
+  transparentBg: {
+    backgroundColor: 'transparent',
   },
-  content: {
-    flex: 1,
+  sheetContent: {
+    height: SCREEN_HEIGHT,
+    backgroundColor: COLORS.white,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+  },
+  handleStyle: {
+    display: 'none',
   },
 });

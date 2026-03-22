@@ -1,5 +1,13 @@
-import React, { useEffect, useRef } from 'react';
-import { Animated, StyleSheet, ViewStyle } from 'react-native';
+import React, { useEffect } from 'react';
+import { StyleSheet, type ViewStyle } from 'react-native';
+import Animated, {
+  useSharedValue,
+  useAnimatedStyle,
+  withRepeat,
+  withSequence,
+  withTiming,
+  Easing,
+} from 'react-native-reanimated';
 import { COLORS, BORDER_RADIUS } from '../../utils/constants';
 
 interface SkeletonProps {
@@ -9,25 +17,34 @@ interface SkeletonProps {
   style?: ViewStyle;
 }
 
-export function Skeleton({ width, height, borderRadius = BORDER_RADIUS.md, style }: SkeletonProps) {
-  const opacity = useRef(new Animated.Value(0.5)).current;
+export function Skeleton({
+  width,
+  height,
+  borderRadius = BORDER_RADIUS.md,
+  style,
+}: SkeletonProps) {
+  const opacity = useSharedValue(0.5);
 
   useEffect(() => {
-    const animation = Animated.loop(
-      Animated.sequence([
-        Animated.timing(opacity, { toValue: 1, duration: 800, useNativeDriver: true }),
-        Animated.timing(opacity, { toValue: 0.5, duration: 800, useNativeDriver: true }),
-      ]),
+    opacity.value = withRepeat(
+      withSequence(
+        withTiming(1, { duration: 800, easing: Easing.inOut(Easing.ease) }),
+        withTiming(0.5, { duration: 800, easing: Easing.inOut(Easing.ease) }),
+      ),
+      -1,
     );
-    animation.start();
-    return () => animation.stop();
   }, [opacity]);
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    opacity: opacity.value,
+  }));
 
   return (
     <Animated.View
       style={[
         styles.skeleton,
-        { width: width as number, height, borderRadius, opacity },
+        { width: width as number, height, borderRadius },
+        animatedStyle,
         style,
       ]}
     />

@@ -14,6 +14,7 @@ export const COLORS = {
   rating: '#FAAD14',
   error: '#FF4D4F',
   success: '#52C41A',
+  disabled: '#B5B9CC',
 };
 
 export const SIZES = {
@@ -33,6 +34,22 @@ export const SPACING = {
   xl: 32,
 };
 
+export const FONTS = {
+  regular: 'GolosText-VF',
+  medium: 'GolosText-VF',
+  semiBold: 'GolosText-VF',
+  bold: 'GolosText-VF',
+} as const;
+
+export const FONT_WEIGHTS = {
+  regular: '400' as const,
+  medium: '500' as const,
+  semiBold: '600' as const,
+  bold: '700' as const,
+  extraBold: '800' as const,
+  black: '900' as const,
+};
+
 export const FONT_SIZES = {
   xs: 10,
   sm: 12,
@@ -47,10 +64,8 @@ export const BORDER_RADIUS = {
   md: 8,
   lg: 12,
   xl: 16,
+  xxl: 20,
   full: 9999,
 };
-
-export const BANNER_HEIGHT = 180;
-export const CARD_HEIGHT = 220;
 
 export const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');

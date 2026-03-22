@@ -1,11 +1,10 @@
 import { apiRequest } from './client';
-import type { Banner, Vendor } from '../types';
+import type { Banner, VendorsResponse } from '../types';
 
 export const bannersService = {
-  getAll: () => apiRequest<Banner[]>('/banners'),
+  getAll: () => apiRequest<Banner[]>('/api/customer/ads/hero-banners'),
 };
 
 export const vendorsService = {
-  getAll: () => apiRequest<Vendor[]>('/vendors'),
-  getById: (id: string) => apiRequest<Vendor>(`/vendors/${id}`),
+  getAll: () => apiRequest<VendorsResponse>('/api/vendors/filters'),
 };

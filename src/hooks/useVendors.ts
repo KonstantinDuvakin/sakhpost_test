@@ -7,12 +7,21 @@ export function useVendors() {
   return useQuery<Vendor[]>({
     queryKey: ['vendors'],
     queryFn: async () => {
-      const cached = await getCache<Vendor[]>(CACHE_KEYS.VENDORS);
-      if (cached) return cached;
-
-      const data = await vendorsService.getAll();
-      await setCache(CACHE_KEYS.VENDORS, data, CACHE_TTL.VENDORS);
-      return data;
+      const response = await vendorsService.getAll();
+      await setCache(CACHE_KEYS.VENDORS, response.data, CACHE_TTL.VENDORS);
+      return response.data;
     },
+    initialDataUpdatedAt: 0,
+    initialData: undefined,
+    placeholderData: () => undefined,
+    staleTime: CACHE_TTL.VENDORS,
   });
+}
+
+/**
+ * Загружает начальные данные из AsyncStorage кэша.
+ */
+export async function prefetchVendors(): Promise<Vendor[] | undefined> {
+  const cached = await getCache<Vendor[]>(CACHE_KEYS.VENDORS);
+  return cached ?? undefined;
 }

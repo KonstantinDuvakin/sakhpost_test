@@ -1,97 +1,116 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# SakhPost
 
-# Getting Started
+Экран главной страницы мобильного приложения доставки еды, реализованный на React Native CLI.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+## Запуск проекта
 
-## Step 1: Start Metro
+### Требования
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+- Node.js >= 20
+- Ruby (для CocoaPods)
+- Xcode (iOS) / Android Studio (Android)
+- [Настроенное окружение React Native](https://reactnative.dev/docs/set-up-your-environment)
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+### Установка
 
 ```sh
-# Using npm
+# Установить зависимости
+npm install
+
+# Установить поды (iOS)
+npm run pods
+```
+
+### Запуск
+
+```sh
+# Запустить Metro
 npm start
 
-# OR using Yarn
-yarn start
+# В отдельном терминале:
+npm run ios      # iOS
+npm run android  # Android
 ```
 
-## Step 2: Build and run your app
+## Используемые библиотеки
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
+| Библиотека | Назначение |
+|---|---|
+| `react-native` 0.81 | Фреймворк |
+| `@tanstack/react-query` | Управление серверным состоянием, кэширование, refetch |
+| `zustand` | Локальное состояние (избранное) с персистенцией |
+| `@gorhom/bottom-sheet` | Bottom Sheet с жестами и snap points |
+| `react-native-reanimated` | Плавные анимации (carousel, skeleton, bottom sheet) |
+| `react-native-gesture-handler` | Обработка жестов для bottom sheet |
+| `@react-native-async-storage/async-storage` | Персистентное хранилище для кэша и избранного |
+| `@react-navigation/native` + `native-stack` | Навигация (масштабируемая архитектура) |
+| `react-native-svg` | SVG-иконки как React-компоненты |
+| `react-native-linear-gradient` | Градиент на баннерах |
+| `react-native-safe-area-context` | Отступы под notch/dynamic island |
 
-### Android
+## Архитектурные решения
 
-```sh
-# Using npm
-npm run android
+### Структура проекта
 
-# OR using Yarn
-yarn android
+```
+src/
+├── api/              # API слой (client + services)
+├── assets/svg/       # SVG-иконки как компоненты
+├── components/
+│   ├── ui/           # Переиспользуемые UI-компоненты
+│   ├── HeroBanner/   # Hero Banner carousel
+│   ├── RestaurantCard/ # Карточки ресторанов + список
+│   └── BottomSheet/  # Обёртка над bottom sheet
+├── hooks/            # React Query хуки
+├── navigation/       # Stack Navigator
+├── screens/          # Экраны приложения
+├── store/            # Zustand stores
+├── types/            # TypeScript типы
+└── utils/            # Константы, утилиты кэширования
 ```
 
-### iOS
+### Компоненты
 
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
+UI разделён на переиспользуемые компоненты:
+- **SPText** — типографика с поддержкой категорий (h1–h3, body, caption, price) и шрифта Golos Text
+- **Skeleton** — анимированные плейсхолдеры на Reanimated
+- **FavoriteButton** — кнопка избранного, связанная с Zustand store
+- **Rating** — отображение рейтинга со звездой
 
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
+Бизнес-компоненты:
+- **HeroBannerCarousel** — автопрокрутка (10 сек), анимированные точки-индикаторы, анимация масштаба при свайпе bottom sheet
+- **BannerItem** — элемент карусели с градиентом
+- **RestaurantCard** — карточка ресторана (изображение, лого, рейтинг, избранное)
+- **RestaurantList** — виртуализированный список (BottomSheetFlatList)
+- **BottomSheetContainer** — обёртка с анимированным paddingTop через Reanimated
 
-```sh
-bundle install
-```
+### API слой
 
-Then, and every time you update your native dependencies, run:
+- Выделенный HTTP-клиент (`api/client.ts`) с generic `apiRequest<T>()` и классом `ApiError`
+- Сервисы (`api/services.ts`) — эндпоинты изолированы от UI
+- Base URL вынесен в одно место
 
-```sh
-bundle exec pod install
-```
+### Управление состоянием
 
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
+- **Серверные данные** — TanStack React Query (автоматический refetch, staleTime, gcTime)
+- **Локальное состояние** — Zustand с persist middleware (избранное сохраняется в AsyncStorage)
 
-```sh
-# Using npm
-npm run ios
+### Кэширование
 
-# OR using Yarn
-yarn ios
-```
+Двухуровневое кэширование:
+1. **React Query** — in-memory кэш с `staleTime` и автоматическим обновлением при протухании
+2. **AsyncStorage** — персистентный кэш с TTL, используется для мгновенного показа данных при холодном старте
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+При обновлении данных на сервере React Query автоматически делает refetch после истечения `staleTime` — кэш обновляется.
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+### Анимации
 
-## Step 3: Modify your app
+Все анимации реализованы через `react-native-reanimated`:
+- Carousel точки-индикаторы с progress-анимацией
+- Масштабирование баннера при свайпе bottom sheet
+- Анимированный paddingTop в bottom sheet
+- Пульсирующие skeleton-плейсхолдеры
 
-Now that you have successfully run the app, let's make changes!
+### Шрифт
 
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
-
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
-
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
-
-## Congratulations! :tada:
-
-You've successfully run and modified your React Native App. :partying_face:
-
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+Используется Variable Font **Golos Text VF** (веса 400–900), подключённый через `react-native-asset`.

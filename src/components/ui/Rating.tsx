@@ -1,19 +1,21 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import { COLORS, FONT_SIZES, SPACING } from '../../utils/constants';
+import { StyleSheet, View } from 'react-native';
+import { COLORS, SPACING } from '../../utils/constants';
+import { SPText } from './SPText';
+import { StarIcon } from '../../assets/svg';
 
 interface RatingProps {
-  value: number;
+  value: string | number;
   reviewCount?: number;
 }
 
 export function Rating({ value, reviewCount }: RatingProps) {
   return (
     <View style={styles.container}>
-      <Text style={styles.star}>★</Text>
-      <Text style={styles.value}>{value.toFixed(1)}</Text>
+      <StarIcon size={14} color={COLORS.rating} />
+      <SPText category="bodyMedium">{String(value)}</SPText>
       {reviewCount !== undefined && (
-        <Text style={styles.count}>({reviewCount})</Text>
+        <SPText category="caption">({reviewCount})</SPText>
       )}
     </View>
   );
@@ -24,18 +26,5 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: SPACING.xs,
-  },
-  star: {
-    color: COLORS.rating,
-    fontSize: FONT_SIZES.md,
-  },
-  value: {
-    color: COLORS.text,
-    fontSize: FONT_SIZES.md,
-    fontWeight: '600',
-  },
-  count: {
-    color: COLORS.textSecondary,
-    fontSize: FONT_SIZES.sm,
   },
 });
